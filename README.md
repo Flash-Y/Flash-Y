@@ -1,12 +1,4 @@
-<div align="center">
-
-<img src="./assets/header.svg" alt="Flash-Y" width="100%" />
-
-<br/><br/>
-
-<img src="./assets/profile-card.svg" alt="Flash-Y profile card" width="100%" />
-
-</div>
+<img src="name.svg" width="100%" alt="Flashy">
 
 ---
 
