@@ -74,35 +74,50 @@ def card_bg(w, h, r=22):
             f'<rect x="1" y="1" width="{w-2}" height="{h-2}" rx="{r-1}" fill="none" stroke="url(#edge)" stroke-width="1.5"/>')
 
 def header_svg(name):
-    W, H = 900, 190
-    css = "text{" + FONT + "}" + """
-    @keyframes d1{0%,100%{transform:translate(0,0)}50%{transform:translate(70px,14px)}}
-    @keyframes d2{0%,100%{transform:translate(0,0)}50%{transform:translate(-80px,-10px)}}
-    @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-    .o1{animation:d1 14s ease-in-out infinite}
-    .o2{animation:d2 17s ease-in-out infinite}
-    .n{animation:rise 1s ease-out both}
-    """
+    import random
+    W, H = 900, 240
+    rnd = random.Random(11)
+    xs = list(range(-150, 1051, 150))
+    def path(ys):
+        P = list(zip(xs, ys))
+        d = f"M{P[0][0]} {P[0][1]:.1f}"
+        for i in range(len(P) - 1):
+            p0 = P[i-1] if i else P[i]; p1 = P[i]; p2 = P[i+1]
+            p3 = P[i+2] if i + 2 < len(P) else P[i+1]
+            c1 = (p1[0] + (p2[0]-p0[0])/6, p1[1] + (p2[1]-p0[1])/6)
+            c2 = (p2[0] - (p3[0]-p1[0])/6, p2[1] - (p3[1]-p1[1])/6)
+            d += f"C{c1[0]:.1f} {c1[1]:.1f} {c2[0]:.1f} {c2[1]:.1f} {p2[0]} {p2[1]:.1f}"
+        return d
+    lines = ""
+    n = 15
+    for i in range(n):
+        base = 22 + (H - 44) * i / (n - 1) + rnd.uniform(-8, 8)
+        amp = rnd.uniform(14, 40)
+        frames = [[base + rnd.uniform(-amp, amp) for _ in xs] for _ in range(3)]
+        d = [path(f) for f in frames]
+        sw = rnd.choice([0.8, 1.0, 1.3, 1.8, 2.4, 3.2])
+        op = rnd.uniform(.5, .95)
+        dur = rnd.uniform(11, 19)
+        begin = -rnd.uniform(0, dur)
+        lines += (f'<path d="{d[0]}" fill="none" stroke="#fff" stroke-opacity="{op:.2f}" stroke-width="{sw}" stroke-linecap="round">'
+                  f'<animate attributeName="d" dur="{dur:.1f}s" begin="{begin:.1f}s" repeatCount="indefinite" calcMode="spline" '
+                  f'keyTimes="0;.33;.66;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="{d[0]};{d[1]};{d[2]};{d[0]}"/></path>')
+    css = "text{font-family:'Fira Code','JetBrains Mono',Consolas,'Courier New',monospace;}"
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
 <defs>{DEFS}
 <clipPath id="cc"><rect width="{W}" height="{H}" rx="22"/></clipPath>
-<radialGradient id="o1"><stop offset="0" stop-color="#B9B4FF" stop-opacity=".22"/><stop offset="1" stop-color="#B9B4FF" stop-opacity="0"/></radialGradient>
-<radialGradient id="o2"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-<linearGradient id="sweep" gradientUnits="userSpaceOnUse" x1="250" y1="0" x2="450" y2="0">
-  <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
-  <animate attributeName="x1" values="200;520;200" dur="5s" repeatCount="indefinite"/>
-  <animate attributeName="x2" values="380;700;380" dur="5s" repeatCount="indefinite"/>
-</linearGradient>
+<radialGradient id="calm" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#0f1013" stop-opacity=".92"/><stop offset=".6" stop-color="#0f1013" stop-opacity=".6"/><stop offset="1" stop-color="#0f1013" stop-opacity="0"/></radialGradient>
+<filter id="nb" x="-15%" y="-50%" width="130%" height="200%">
+  <feGaussianBlur stdDeviation="0"><animate attributeName="stdDeviation" dur="9s" repeatCount="indefinite" keyTimes="0;.17;.88;1" values="9;0;0;9"/></feGaussianBlur>
+</filter>
 <style>{css}</style></defs>
 {card_bg(W,H)}
-<g clip-path="url(#cc)">
-<circle class="o1" cx="220" cy="60" r="170" fill="url(#o1)"/>
-<circle class="o2" cx="700" cy="150" r="190" fill="url(#o2)"/>
-</g>
-<text class="n" x="{W/2}" y="104" text-anchor="middle" font-size="66" font-weight="800" letter-spacing="2" fill="url(#shimmer)">{escape(name)}</text>
-<text class="n" style="animation-delay:.3s" x="{W/2}" y="138" text-anchor="middle" font-size="14" letter-spacing="6" fill="#9AA0AE">FRONTEND + BACKEND DEVELOPER</text>
-<rect x="250" y="158" width="400" height="1.5" rx=".75" fill="#fff" fill-opacity=".12"/>
-<rect x="250" y="158" width="400" height="1.5" rx=".75" fill="url(#sweep)"/>
+<g clip-path="url(#cc)">{lines}
+<ellipse cx="{W/2}" cy="{H/2-6}" rx="330" ry="80" fill="url(#calm)"/></g>
+<text x="{W/2}" y="{H/2+22}" text-anchor="middle" font-size="76" font-weight="700" letter-spacing="10" fill="#fff" stroke="#fff" stroke-width="1.4" filter="url(#nb)">{escape(name.upper())}
+<animate attributeName="fill-opacity" dur="9s" repeatCount="indefinite" keyTimes="0;.3;.42;.88;1" values="1;1;0;0;1"/>
+<animate attributeName="stroke-opacity" dur="9s" repeatCount="indefinite" keyTimes="0;.3;.42;.88;1" values="0;0;1;1;0"/></text>
+<text x="{W/2}" y="{H/2+58}" text-anchor="middle" font-size="12" letter-spacing="7" fill="#9AA0AE">FRONTEND + BACKEND DEVELOPER</text>
 </svg>"""
 
 def profile_card(u, total):
