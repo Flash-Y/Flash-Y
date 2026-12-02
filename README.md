@@ -1,8 +1,12 @@
-<div align="center"> <img src="./assets/header.svg" alt="Flash-Y" width="100%" />
+<div align="center">
+
+<img src="./assets/ascii-title.svg" alt="FLASH-Y" width="100%" />
 
 <br/><br/>
 
-<img src="./assets/profile-card.svg" alt="Flash-Y profile card" width="100%" /> </div>
+<img src="./assets/profile-card.svg" alt="Flash-Y profile card" width="100%" />
+
+</div>
 
 ---
 
