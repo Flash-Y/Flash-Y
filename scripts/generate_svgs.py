@@ -1,5 +1,6 @@
 """Generates dark-gray liquid-glass SVGs for the Flash-Y GitHub profile:
-  assets/header.svg        animated name banner
+  assets/ascii-title.svg   ASCII name banner (focus-in once, then living ASCII)
+  assets/header.svg        wavy-line name banner (optional)
   assets/profile-card.svg  avatar card with electric energy ring
   assets/contrib-bars.svg  weekly contribution BAR graph (last year)
   assets/skills.svg        languages & tech line
@@ -263,6 +264,113 @@ def repo_card(r, idx):
 <text x="266" y="138" text-anchor="end" font-size="12" fill="#9AA0AE">\u2605 {r['stargazerCount']}   \u2442 {r['forkCount']}</text>
 </svg>"""
 
+# ---------- ASCII title (focus-in once, then living ASCII) ----------
+FONT7 = {
+    "F": "#####|#....|#....|####.|#....|#....|#....", "L": "#....|#....|#....|#....|#....|#....|#####",
+    "A": ".###.|#...#|#...#|#####|#...#|#...#|#...#", "S": ".###.|#...#|#....|.###.|....#|#...#|.###.",
+    "H": "#...#|#...#|#...#|#####|#...#|#...#|#...#", "-": ".....|.....|.....|.###.|.....|.....|.....",
+    "Y": "#...#|#...#|.#.#.|..#..|..#..|..#..|..#..", " ": ".....|.....|.....|.....|.....|.....|.....",
+    "K": "#...#|#..#.|#.#..|##...|#.#..|#..#.|#...#", "R": "####.|#...#|#...#|####.|#.#..|#..#.|#...#",
+    "I": "#####|..#..|..#..|..#..|..#..|..#..|#####", "M": "#...#|##.##|#.#.#|#.#.#|#...#|#...#|#...#",
+    "N": "#...#|##..#|#.#.#|#.#.#|#..##|#...#|#...#", "E": "#####|#....|#....|####.|#....|#....|#####",
+    "O": ".###.|#...#|#...#|#...#|#...#|#...#|.###.", "T": "#####|..#..|..#..|..#..|..#..|..#..|..#..",
+    "G": ".###.|#...#|#....|#.###|#...#|#...#|.####", "D": "####.|#...#|#...#|#...#|#...#|#...#|####.",
+    "B": "####.|#...#|#...#|####.|#...#|#...#|####.", "C": ".###.|#...#|#....|#....|#....|#...#|.###.",
+    "P": "####.|#...#|#...#|####.|#....|#....|#....", "U": "#...#|#...#|#...#|#...#|#...#|#...#|.###.",
+    "W": "#...#|#...#|#...#|#.#.#|#.#.#|##.##|#...#", "V": "#...#|#...#|#...#|#...#|#...#|.#.#.|..#..",
+    "X": "#...#|#...#|.#.#.|..#..|.#.#.|#...#|#...#", "Z": "#####|....#|...#.|..#..|.#...|#....|#####",
+    "J": "..###|...#.|...#.|...#.|#..#.|#..#.|.##..", "Q": ".###.|#...#|#...#|#...#|#.#.#|#..#.|.##.#",
+    "0": ".###.|#...#|#..##|#.#.#|##..#|#...#|.###.", "1": "..#..|.##..|..#..|..#..|..#..|..#..|.###.",
+    "2": ".###.|#...#|....#|...#.|..#..|.#...|#####", "3": "####.|....#|....#|.###.|....#|....#|####.",
+    "4": "...#.|..##.|.#.#.|#..#.|#####|...#.|...#.", "5": "#####|#....|####.|....#|....#|#...#|.###.",
+    "6": ".###.|#....|#....|####.|#...#|#...#|.###.", "7": "#####|....#|...#.|..#..|.#...|.#...|.#...",
+    "8": ".###.|#...#|#...#|.###.|#...#|#...#|.###.", "9": ".###.|#...#|#...#|.####|....#|....#|.###.",
+}
+GLYPHS = {k: v.split("|") for k, v in FONT7.items()}
+
+def ascii_grid(name, cols=124, rows=20):
+    import random
+    word = name.upper()
+    sx = 3 if len(word) * 17 - 2 <= cols - 4 else (2 if len(word) * 12 - 2 <= cols - 4 else 1)
+    sy = 2
+    gap = 2 if sx > 1 else 1
+    cw = 5 * sx + gap
+    w, h = len(word) * cw - gap, 7 * sy
+    body = set()
+    for k, c in enumerate(word):
+        gl = GLYPHS.get(c, GLYPHS[" "])
+        for j in range(7):
+            for i in range(5):
+                if gl[j][i] == "#":
+                    for a in range(sy):
+                        for b in range(sx):
+                            body.add((k * cw + i * sx + b, j * sy + a))
+    x0, y0 = (cols - w) // 2, (rows - 2 - h) // 2 + 1
+    body = {(x + x0, y + y0) for x, y in body}
+    shadow = {(x + 1, y + 1) for x, y in body} - body
+    rnd = random.Random(5)
+    layers = []
+    for li in range(6):
+        grid = [[" "] * cols for _ in range(rows)]
+        for (x, y) in body:
+            grid[y][x] = "@" if (li == 0 or rnd.random() > .18) else rnd.choice("#8&%$")
+        layers.append(["".join(r) for r in grid])
+    sh = [[" "] * cols for _ in range(rows)]
+    for (x, y) in shadow:
+        if 0 <= x < cols and 0 <= y < rows: sh[y][x] = "."
+    return layers, ["".join(r) for r in sh]
+
+def ascii_title_svg(name):
+    COLS, ROWS, W, CHH = 124, 20, 900, 13
+    H = ROWS * CHH
+    layers, shadow = ascii_grid(name, COLS, ROWS)
+    def rows_svg(rows, fill):
+        out = ""
+        for r, line in enumerate(rows):
+            if line.strip():
+                out += (f'<text class="a" x="0" y="{r*CHH+CHH-3}" textLength="{W}" lengthAdjust="spacing" '
+                        f'xml:space="preserve" fill="{fill}">{escape(line)}</text>')
+        return out
+    n = len(layers)
+    kt = ";".join(f"{j/n:.4f}" for j in range(n))
+    lay = ""
+    for k, rows in enumerate(layers):
+        vals = ";".join("1" if j == k else "0" for j in range(n))
+        lay += (f'<g opacity="{1 if k == 0 else 0}"><animate attributeName="opacity" dur="2.4s" repeatCount="indefinite" '
+                f'calcMode="discrete" keyTimes="{kt}" values="{vals}"/>{rows_svg(rows, "url(#sw)")}</g>')
+    lines = "".join(f'<line x1="0" x2="{W}" y1="{r*CHH+CHH/2}" y2="{r*CHH+CHH/2}" stroke="#fff" stroke-opacity=".07" stroke-dasharray="2 3"/>'
+                    for r in range(0, ROWS, 2))
+    css = "text{font-family:'DejaVu Sans Mono','Fira Code',Consolas,'Courier New',monospace;} .a{font-size:12px;white-space:pre}"
+    label = escape(name.upper()) + "  ONLINE "
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
+<defs>{DEFS}
+<clipPath id="cc"><rect width="{W}" height="{H}" rx="22"/></clipPath>
+<linearGradient id="sw" gradientUnits="userSpaceOnUse" x1="-300" y1="0" x2="0" y2="0">
+  <stop offset="0" stop-color="#A9ACBA"/><stop offset=".5" stop-color="#FFFFFF"/><stop offset="1" stop-color="#A9ACBA"/>
+  <animate attributeName="x1" values="-300;1000;-300" dur="7s" repeatCount="indefinite"/>
+  <animate attributeName="x2" values="0;1300;0" dur="7s" repeatCount="indefinite"/>
+</linearGradient>
+<linearGradient id="scan" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+</linearGradient>
+<filter id="focus" x="-5%" y="-10%" width="110%" height="120%">
+  <feGaussianBlur stdDeviation="0"><animate attributeName="stdDeviation" values="12;0" dur="2s" begin="0s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .6 .3 1"/></feGaussianBlur>
+</filter>
+<style>{css}</style></defs>
+{card_bg(W,H)}
+<g clip-path="url(#cc)">
+{lines}
+<g filter="url(#focus)" opacity="0">
+  <animate attributeName="opacity" values="0;1" dur="1.2s" begin="0s" fill="freeze"/>
+  {rows_svg(shadow, "#555A69")}
+  {lay}
+</g>
+<rect x="0" y="-30" width="{W}" height="30" fill="url(#scan)"><animateTransform attributeName="transform" type="translate" values="0 0;0 {H+30}" dur="6s" repeatCount="indefinite"/></rect>
+</g>
+<text x="20" y="{H-10}" font-size="11" letter-spacing="1.5" fill="#8B90A0">{label}<tspan fill="#C9CCD6">▮<animate attributeName="fill-opacity" values="1;0" dur="1s" calcMode="discrete" repeatCount="indefinite"/></tspan></text>
+</svg>"""
+
+
 if __name__ == "__main__":
     u = gql(USER_Q, {"login": USER})["user"]
     cal = u["contributionsCollection"]["contributionCalendar"]
@@ -270,6 +378,7 @@ if __name__ == "__main__":
     os.makedirs("assets", exist_ok=True)
     def w(p, s): open(p, "w", encoding="utf-8").write(s)
     w("assets/header.svg", header_svg(u["name"] or u["login"]))
+    w("assets/ascii-title.svg", ascii_title_svg(u["name"] or u["login"]))
     w("assets/profile-card.svg", profile_card(u, cal["totalContributions"]))
     w("assets/contrib-bars.svg", contrib_bars(cal))
     w("assets/skills.svg", skills_svg())
