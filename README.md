@@ -8,6 +8,10 @@
 
 </div>
 
+<p align="center">
+  <img src="christmas.svg" alt="Christmas ASCII scene" width="100%">
+</p>
+
 ---
 
 ## About Me
