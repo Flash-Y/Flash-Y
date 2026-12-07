@@ -9,7 +9,7 @@
 </div>
 
 <p align="center">
-  <img src="christmas.svg" alt="Christmas ASCII scene" width="100%">
+  <img src="./assets/christmas.svg" alt="Christmas ASCII scene" width="100%">
 </p>
 
 ---
