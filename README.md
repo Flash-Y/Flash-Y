@@ -24,4 +24,4 @@
 
 [GitHub](https://github.com/Flash-Y)
 
-<p align="center"><img src="./assets/footer.gif" width="60%" alt="" /></p>
+<p align="center"><img src="./assets/footer.gif" width="100%" height="50%" alt="" /></p>
