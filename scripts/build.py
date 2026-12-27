@@ -110,7 +110,7 @@ for i, wk in enumerate(weeks[-53:]):
     date = wk["contributionDays"][0].get("date")
     if date and date[5:7] != last:
         last = date[5:7]
-        if i < 50: b += t(x, 46, "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()[int(last) - 1], 11, DIM)
+        if i < 50 and (i or weeks[-53:][2]["contributionDays"][0]["date"][5:7] == date[5:7]): b += t(x, 46, "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()[int(last) - 1], 11, DIM)
     for j, d in enumerate(wk["contributionDays"]):
         n = d["contributionCount"]
         c = shades[0] if not n else shades[min(4, 1 + n // 3)]
