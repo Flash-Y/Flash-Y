@@ -31,7 +31,7 @@ g = api("https://api.github.com/graphql", {"query": q, "variables": {"u": USER}}
 cal = g["data"]["user"]["contributionsCollection"]["contributionCalendar"] if g and g.get("data") else None
 
 # profile card: name and stats left, ASCII portrait bleeding off the right
-INK, SOFT = "#2a2230", "#5d5263"
+INK, SOFT = TEXT, DIM
 im = Image.open(A / "avatar-cut.png").convert("RGBA").resize((112, 94))
 b = ""
 for y in range(94):
@@ -41,20 +41,20 @@ for y in range(94):
         if al < 128: continue
         lum = (r * 3 + gr * 6 + bl) / 2550
         ch = "@%#MW8ZOXzcx+=-;:"[min(16, int(lum * 17))]
-        row += f'<tspan x="{464 + x * 3.0:.1f}" fill="#{int(r*.7):02x}{int(gr*.68):02x}{int(bl*.72):02x}">{ch}</tspan>'
+        row += f'<tspan x="{464 + x * 3.0:.1f}" fill="#{min(255,r+25):02x}{min(255,gr+15):02x}{min(255,bl+40):02x}">{ch}</tspan>'
     b += f'<text class="r" style="animation-delay:{y * .025:.2f}s" y="{9 + y * 3.65:.1f}" font-family="monospace" font-size="4.6" font-weight="bold">{row}</text>'
 import base64, io
 buf = io.BytesIO()
 Image.open(A / "avatar-cut.png").convert("RGBA").resize((672, 672)).save(buf, "PNG", optimize=True)
 uri = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
-b = f'<image class="h" href="{uri}" x="464" y="6" width="336" height="343" preserveAspectRatio="none" opacity=".45"/>' + b
-b += t(38, 46, "\u2726", 24, "#9a5f72") + t(70, 45, "@" + USER, 15, SOFT)
+b = f'<image class="h" href="{uri}" x="464" y="6" width="336" height="343" preserveAspectRatio="none" opacity=".65"/>' + b
+b += t(38, 46, "\u2726", 24, PINK) + t(70, 45, "@" + USER, 15, SOFT)
 b += t(36, 118, "Flash-Y", 58, INK, 'font-family="Georgia,serif"') + t(38, 147, "Web and app developer", 15, INK)
-b += f'<path d="M38 180H436" stroke="#b3a6ae"/>'
+b += f'<path d="M38 180H436" stroke="{LINE}"/>'
 stats = [(user.get("public_repos", 4), "REPOS"), (user.get("followers", 4), "FOLLOWERS"), (cal["totalContributions"] if cal else "-", "CONTRIBUTIONS / YR")]
 for x, (v, k) in zip((38, 140, 272), stats):
     b += t(x, 228, v, 26, INK) + t(x, 250, k, 11, SOFT, 'letter-spacing="1"')
-save("profile-card.svg", 800, 350, b, css=".h{animation:r 1.2s 1.4s both}.r{animation:r .5s both}@keyframes r{from{opacity:0}}", bg="#dbd3d5")
+save("profile-card.svg", 800, 350, b, css=".h{animation:r 1.2s 1.4s both}.r{animation:r .5s both}@keyframes r{from{opacity:0}}", bg=BG)
 
 # scrolling skills with logos
 icons = json.loads((Path(__file__).parent / "icons.json").read_text())
