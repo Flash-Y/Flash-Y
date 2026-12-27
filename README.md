@@ -1,4 +1,4 @@
-<img src="./assets/profile-card.svg" width="100%" alt="Flash-Y: web and app developer, with an ASCII portrait" />
+<img src="./assets/profile-card.svg?v=2" width="100%" alt="Flash-Y: web and app developer, with an ASCII portrait" />
  
 <img src="./assets/h-skills.svg" width="100%" alt="Skills" />
  
