@@ -99,3 +99,22 @@ for i, (x, ty, s_, col) in enumerate(todo):
             f"{q:.2f}%{{opacity:{int(last)};transform:none}}100%{{opacity:{int(last)};transform:none}}}}")
 save("about.svg", 850, y + 8, b, css + ".k{animation:k 1s steps(1) infinite}@keyframes k{50%{opacity:0}}")
 
+
+# contribution grid in the profile colors
+weeks = cal["weeks"] if cal else [{"contributionDays": [{"contributionCount": 0}] * 7}] * 53
+shades = ["#38323e", "#62476f", "#8d5f88", "#c07f9f", "#f0b6c6"]
+b = t(14, 24, f'{cal["totalContributions"]} contributions in the last year' if cal else "Waiting for the first workflow run", 13)
+last = ""
+for i, wk in enumerate(weeks[-53:]):
+    x = 44 + i * 14.1
+    date = wk["contributionDays"][0].get("date")
+    if date and date[5:7] != last:
+        last = date[5:7]
+        if i < 50: b += t(x, 46, "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()[int(last) - 1], 11, DIM)
+    for j, d in enumerate(wk["contributionDays"]):
+        n = d["contributionCount"]
+        c = shades[0] if not n else shades[min(4, 1 + n // 3)]
+        b += f'<rect class="d" style="animation-delay:{i * .025:.2f}s" x="{x:.1f}" y="{54+j*14}" width="11" height="11" rx="2.5" fill="{c}"/>'
+b += "".join(t(10, 77 + i * 28, d, 11, DIM) for i, d in enumerate(["Mon", "Wed", "Fri"]))
+b += t(650, 172, "Less", 11, DIM) + t(765, 172, "More", 11, DIM) + "".join(f'<rect x="{682+i*15}" y="162" width="11" height="11" rx="2.5" fill="{c}"/>' for i, c in enumerate(shades))
+save("contrib.svg", 800, 184, b, ".d{animation:d .5s both}@keyframes d{from{opacity:0}}")
